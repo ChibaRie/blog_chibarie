@@ -17,10 +17,10 @@ interface Plate {
 
 const PLATES: Record<string, Plate> = {
   home: { code: '01', en: 'Home', cn: '首页' },
-  notes: { code: '02', en: 'Notes', cn: '说说' },
-  gallery: { code: '03', en: 'Gallery', cn: '图库' },
+  notes: { code: '02', en: 'Log', cn: '说说' },
+  gallery: { code: '03', en: 'Stills', cn: '图库' },
   archive: { code: '04', en: 'Archive', cn: '归档' },
-  categories: { code: '05', en: 'Categories', cn: '分类' },
+  categories: { code: '05', en: 'Sections', cn: '分类' },
   tags: { code: '06', en: 'Tags', cn: '标签' },
   links: { code: '07', en: 'Links', cn: '友链' },
   about: { code: '08', en: 'About', cn: '关于' },

@@ -14,6 +14,7 @@
   flex-direction: column;
   overflow: hidden;
   background: rgb(var(--c-cmd));
+  border-radius: 18px;
   color: rgb(var(--c-cmd-ink));
   border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow: 0 18px 70px rgb(0 0 0 / 0.4);

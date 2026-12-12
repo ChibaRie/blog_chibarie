@@ -11,7 +11,7 @@ export interface AppearanceState {
 }
 
 export const appearanceDefaults: AppearanceState = {
-  accent: '#ffa6c7',
+  accent: '#ffa1cb',
   artBrightness: 100,
   artVeil: 32,
   artBlur: 0,
@@ -27,7 +27,7 @@ export const appearanceRanges = {
 } as const
 
 export const accentPresets = [
-  { name: '樱粉', value: appearanceDefaults.accent },
+  { name: '樱粉', value: '#ffa1cb' },
   { name: '信号黄', value: '#ffe14d' },
   { name: '青瓷', value: '#5fe3cf' },
   { name: '夜蓝', value: '#7fa6ff' },
@@ -113,9 +113,9 @@ export function initAppearance(): void {
     [settings, theme],
     () => {
       const root = document.documentElement
-      const accent = parseHex(settings.accent) ?? [255, 166, 199]
+      const accent = parseHex(settings.accent) ?? [255, 161, 203]
       const isPaper = theme.value === 'paper'
-      const paper: Rgb = isPaper ? [245, 246, 255] : [16, 23, 41]
+      const paper: Rgb = isPaper ? [245, 246, 255] : [13, 17, 36]
 
       root.style.setProperty('--c-accent', channels(accent))
       root.style.setProperty('--c-accent-ink', channels(inkOn(accent)))

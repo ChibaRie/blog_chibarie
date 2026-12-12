@@ -1,5 +1,5 @@
 /* ==========================================================================
-   设计令牌 · 月夜档案
+   设计令牌 · 月夜花海
    --------------------------------------------------------------------------
    色值写成 "R G B" 三段，Tailwind 用 rgb(var(--c-x) / <alpha-value>) 引用。
    夜航（默认）是完整主题；纸白是另一套完整主题，不是简单反色。
@@ -11,24 +11,24 @@
   color-scheme: dark;
 
   /* 表面：页面 / 面板 / 嵌套面 */
-  --c-paper: 16 23 41;
-  --c-paper2: 20 28 48;
+  --c-paper: 13 17 36;
+  --c-paper2: 17 22 44;
   --c-plate: 25 31 56;
   --c-plate2: 37 44 75;
 
   /* 文字：主 / 次 / 弱 / 仅装饰 */
-  --c-ink: 245 246 255;
+  --c-ink: 245 247 255;
   --c-ink2: 206 213 237;
-  --c-ink3: 172 185 209;
+  --c-ink3: 162 174 208;
   --c-ink4: 140 151 183;
 
   /* 线条：用 rgb(var(--c-line) / alpha) 调浓淡 */
   --c-line: 255 255 255;
 
   /* 单一强调色：填充用 accent；小字用 accent-text（纸白下压深保对比度） */
-  --c-accent: 255 166 199;
+  --c-accent: 255 161 203;
   --c-accent-ink: 12 12 14;
-  --c-accent-text: 255 166 199;
+  --c-accent-text: 255 161 203;
   --c-danger: 255 96 96;
 
   /* 命令面（页头/页脚）两套主题都保持深色 */
@@ -61,7 +61,7 @@
   --font-ui: 'Saira', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
 
-  --page-max: 1320px;
+  --page-max: 1400px;
   --gutter: clamp(18px, 4vw, 56px);
   --hdr: 74px;
   --space-section: clamp(46px, 6vw, 80px);
@@ -98,7 +98,7 @@ html[data-theme='paper'] {
   --c-line: 20 20 22;
 
   /* 纸白下强调色填充仍用亮粉（上面写深色字）；小字用压深的粉保住对比度 */
-  --c-accent: 255 166 199;
+  --c-accent: 255 161 203;
   --c-accent-ink: 20 20 22;
   --c-accent-text: 190 34 96;
   --c-danger: 190 40 40;

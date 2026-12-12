@@ -166,7 +166,7 @@ onUnmounted(() => {
 <template>
   <div class="shell">
     <header class="page-head">
-      <span class="page-head__en">// Gallery</span>
+      <span class="page-head__en">// Stills · Local archive</span>
       <h1 class="page-head__title">图库</h1>
       <p class="page-head__sub">
         个人收藏的画。按编号排列，点击查看原图。编号、尺寸与文件大小都来自文件本身。

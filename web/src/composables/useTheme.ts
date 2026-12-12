@@ -19,7 +19,7 @@ function storedTheme(): Theme {
 function apply(next: Theme): void {
   document.documentElement.setAttribute('data-theme', next)
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.setAttribute('content', next === 'paper' ? '#f5f6ff' : '#101729')
+  if (meta) meta.setAttribute('content', next === 'paper' ? '#f5f6ff' : '#0d1124')
 }
 
 /** 应用启动时调用一次。index.html 的内联脚本做同样的判断，两处必须一致。 */
