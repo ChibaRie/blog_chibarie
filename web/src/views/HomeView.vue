@@ -27,7 +27,7 @@ import { plateAlt, toPreview } from '@/utils/gallery'
 
 const router = useRouter()
 const { siteInfo } = useSite()
-const { open: openViewer } = useImageViewer()
+const { open: openViewer, isOpen: viewerOpen } = useImageViewer()
 const { motionEnabled } = useMotion()
 
 const posts = ref<Post[]>([])
@@ -40,8 +40,11 @@ const loading = ref(true)
 const error = ref('')
 
 const HERO_INTERVAL = 7000
+const LAST_HERO = 'chibarie-last-hero'
 const heroIndex = ref(0)
-const userPaused = ref(true)
+const nextIndex = ref(0)
+let remaining: number[] = []
+const userPaused = ref(false)
 const heroVisible = ref(true)
 const heroEl = ref<HTMLElement | null>(null)
 const stage = ref<HTMLElement | null>(null)
@@ -76,12 +79,12 @@ const frames = computed<HeroFrame[]>(() => {
 })
 
 const currentFrame = computed(() => frames.value[heroIndex.value] || null)
-// 当前张与相邻张先加载；跳转时把正在淡出的那张保留住，
+// 预加载下一张随机图和手动切换的相邻图；跳转时把正在淡出的那张保留住，
 // 否则旧帧的 background 被清空、透明度还在，会先闪一块黑。
 const artSources = computed(() => {
   const length = frames.value.length
   return frames.value.map((frame, index) => {
-    if (loadedFrames.value.has(index)) return frame.src
+    if (index === nextIndex.value || loadedFrames.value.has(index)) return frame.src
     const distance = Math.min(
       Math.abs(index - heroIndex.value),
       length - Math.abs(index - heroIndex.value),
@@ -115,19 +118,30 @@ const topTags = computed(() =>
 )
 const totalTags = computed(() => tags.value.length)
 
-function nextHero() {
-  if (frames.value.length < 2) return
-  heroIndex.value = (heroIndex.value + 1) % frames.value.length
+// 从本轮未展示的图中抽取，保持原图序号和手动前后切换的顺序。
+function pickHero(previous: number) {
+  if (!remaining.length) remaining = frames.value.map((_, index) => index)
+  const choices = remaining.filter((index) => index !== previous)
+  return choices[Math.floor(Math.random() * choices.length)] ?? 0
+}
+
+function showHero(index: number) {
+  heroIndex.value = index
+  remaining = remaining.filter((item) => item !== index)
+  nextIndex.value = pickHero(index)
+  try {
+    sessionStorage.setItem(LAST_HERO, String(index))
+  } catch {
+    // 浏览器禁用存储时，本轮仍然不重复。
+  }
 }
 
 function step(delta: number) {
-  if (frames.value.length < 2) return
-  heroIndex.value = (heroIndex.value + delta + frames.value.length) % frames.value.length
-  restartTimer()
+  goTo((heroIndex.value + delta + frames.value.length) % frames.value.length)
 }
 
 function goTo(index: number) {
-  heroIndex.value = index
+  showHero(index)
   restartTimer()
 }
 
@@ -136,8 +150,8 @@ function restartTimer() {
   heroTimer = undefined
   if (!motionEnabled.value) return
   if (frames.value.length < 2) return
-  if (userPaused.value || document.hidden || !heroVisible.value) return
-  heroTimer = setInterval(nextHero, HERO_INTERVAL)
+  if (userPaused.value || viewerOpen.value || document.hidden || !heroVisible.value) return
+  heroTimer = setInterval(() => showHero(nextIndex.value), HERO_INTERVAL)
 }
 
 function toggleUserPause() {
@@ -221,9 +235,20 @@ async function load() {
 
 watch(
   frames,
-  () => {
+  (list) => {
     loadedFrames.value = new Set()
-    heroIndex.value = 0
+    remaining = []
+    if (list.length > 1) {
+      let previous = -1
+      try {
+        previous = Number(sessionStorage.getItem(LAST_HERO) ?? -1)
+      } catch {
+        // 无法读取上次的头图时，直接随机起播。
+      }
+      showHero(pickHero(previous))
+    } else {
+      heroIndex.value = 0
+    }
     restartTimer()
   },
   { immediate: true },
@@ -237,7 +262,7 @@ watch(heroIndex, (_next, previous) => {
 })
 
 watch(motionEnabled, resetSky)
-watch([userPaused, heroVisible, motionEnabled], restartTimer)
+watch([userPaused, heroVisible, motionEnabled, viewerOpen], restartTimer)
 
 onMounted(() => {
   void load()
@@ -267,7 +292,7 @@ onUnmounted(() => {
       class="hero"
       @pointermove="panSky"
       @pointerleave="resetSky"
-      :class="{ 'hero--right': [25, 52, 59, 60].includes(currentFrame?.no ?? 0) }"
+      :class="{ 'hero--right': [25, 47, 52, 59, 60].includes(currentFrame?.no ?? 0) }"
     >
       <div ref="stage" class="hero__stage" aria-hidden="true">
         <div
@@ -281,7 +306,7 @@ onUnmounted(() => {
       </div>
       <div class="hero__veil" aria-hidden="true" />
       <HeroField />
-      <p class="sr-only" aria-live="polite">
+      <p class="sr-only" :aria-live="userPaused || !motionEnabled ? 'polite' : 'off'">
         第 {{ heroIndex + 1 }} 张，共 {{ frames.length }} 张<template v-if="currentFrame?.no">，图版 No.{{ formatIndex(currentFrame.no, 3) }}</template>
       </p>
 
@@ -351,12 +376,12 @@ onUnmounted(() => {
             <button
               type="button"
               class="hero__btn"
-              :aria-label="userPaused ? '开启自动切换图版' : '暂停自动切换图版'"
+              :aria-label="!motionEnabled || userPaused ? '开启自动切换图版' : '暂停自动切换图版'"
               :title="motionEnabled ? (userPaused ? '开启自动切换图版' : '暂停自动切换图版') : '界面动效已关闭'"
               :disabled="frames.length < 2 || !motionEnabled"
               @click="toggleUserPause"
             >
-              <svg v-if="userPaused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+              <svg v-if="userPaused || !motionEnabled" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
                 <path d="M8 5.5 19 12 8 18.5z" />
               </svg>
               <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">

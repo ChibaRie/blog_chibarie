@@ -182,9 +182,18 @@
 }
 @media (max-width: 740px) {
   .hero__inner { min-height: clamp(600px, 82svh, 780px); }
+  /* 横幅在窄屏上按主体位置取景，低机位画面在文字上方收尾。 */
   .hero__art { background-position: center top; }
   .hero__art[data-frame='7'] { background-position: 68% top; }
-  .hero__art[data-frame='25'], .hero__art[data-frame='52'], .hero__art[data-frame='59'], .hero__art[data-frame='60'] { background-position: 30% top; }
+  .hero__art:is([data-frame='13'], [data-frame='23']) { background-position-x: 62%; }
+  .hero__art:is([data-frame='15'], [data-frame='36']) { background-position-x: 95%; }
+  .hero__art:is([data-frame='33'], [data-frame='41'], [data-frame='49']) { background-position-x: 82%; }
+  .hero__art:is([data-frame='25'], [data-frame='52'], [data-frame='60']) { background-position-x: 18%; }
+  .hero__art:is([data-frame='47'], [data-frame='59']) { background-position-x: 4%; }
+  .hero__art:is([data-frame='23'], [data-frame='25'], [data-frame='42'], [data-frame='47'], [data-frame='60']) {
+    bottom: 20%;
+    mask-image: linear-gradient(black 70%, transparent);
+  }
   .hero__veil {
     background:
       linear-gradient(0deg, #0b102cef 4%, #0b113694 37%, transparent 63%),
