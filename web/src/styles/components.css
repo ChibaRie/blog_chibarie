@@ -91,6 +91,9 @@
   .cmd-brand__mark { width: 32px; height: 32px; }
   .cmd-tool { width: clamp(36px, 11vw, 44px); }
 }
+@media (max-width: 374px) {
+  .cmd-bar .cmd-brand__name { display: none; }
+}
 
 /* ---------- 移动端菜单（原生 dialog） ---------- */
 .menu-sheet {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import MusicPlayer from './MusicPlayer.vue'
 import { useTheme } from '@/composables/useTheme'
 import { usePanels } from '@/composables/usePanels'
 import { useSite } from '@/composables/useSite'
@@ -117,6 +118,7 @@ onUnmounted(() => {
       </nav>
 
       <div class="cmd-tools">
+        <MusicPlayer />
         <RouterLink to="/search" class="cmd-tool" aria-label="搜索" title="搜索">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
