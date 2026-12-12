@@ -126,11 +126,6 @@ function step(delta: number) {
   restartTimer()
 }
 
-function goTo(index: number) {
-  heroIndex.value = index
-  restartTimer()
-}
-
 function restartTimer() {
   if (heroTimer) clearInterval(heroTimer)
   heroTimer = undefined
@@ -267,7 +262,7 @@ onUnmounted(() => {
       class="hero"
       @pointermove="panSky"
       @pointerleave="resetSky"
-      :class="{ 'hero--right': [25, 52, 59, 60].includes(currentFrame?.no ?? 0) }"
+      :class="{ 'hero--right': [25, 47, 52, 59, 60].includes(currentFrame?.no ?? 0) }"
     >
       <div ref="stage" class="hero__stage" aria-hidden="true">
         <div
@@ -287,15 +282,15 @@ onUnmounted(() => {
 
       <div class="hero__inner shell">
         <div class="hero__titleblock">
-          <p class="hero__kana" lang="ja"><span aria-hidden="true">✦</span> ちばりえのブログ</p>
+          <p class="hero__kana" lang="ja"><span aria-hidden="true">//</span> ちばりえのブログ</p>
           <SiteSignature />
           <p class="hero__quote" lang="ja">
             <span v-for="(phrase, i) in description.split(' ')" :key="i">{{ phrase }}</span>
           </p>
           <div class="hero__actions">
             <button type="button" class="hero__action hero__action--read" @click="startReading">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg>
               开始阅读
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-5-5 5 5 5-5" /></svg>
             </button>
             <button type="button" class="hero__action" :disabled="!totalPosts" @click="readRandom">
               <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(15 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="2.8"/></g></svg>
@@ -305,11 +300,15 @@ onUnmounted(() => {
         </div>
 
         <div class="hero__foot">
-          <SocialLinks class="hero__socials" />
-          <button class="hero__scroll" type="button" aria-label="滚动到最新记录" @click="startReading">
-            SCROLL
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
-          </button>
+          <RouterLink
+            v-if="currentFrame?.no"
+            :to="{ path: '/gallery', query: { no: currentFrame.no } }"
+            class="hero__plate"
+            :aria-label="`在图库中查看图版 No.${formatIndex(currentFrame.no, 3)}`"
+          >
+            <b>No.{{ formatIndex(currentFrame.no, 3) }}</b>
+            <span>Gallery</span>
+          </RouterLink>
           <div class="hero__ctrl">
             <button
               v-if="frames.length > 1"
@@ -322,21 +321,20 @@ onUnmounted(() => {
                 <path d="m15 5-7 7 7 7" />
               </svg>
             </button>
-            <span class="hero__counter" aria-hidden="true">{{ formatIndex(heroIndex + 1) }}</span>
-            <div v-if="frames.length > 1" class="hero__ticks">
-              <button
-                v-for="(frame, index) in frames"
-                :key="`tick-${frame.src}`"
-                type="button"
-                class="hero__tick"
-                :aria-current="index === heroIndex ? 'true' : 'false'"
-                :aria-label="`第 ${index + 1} 张图版`"
-                @click="goTo(index)"
+            <label class="hero__picker" title="选择图版">
+              <span aria-hidden="true">{{ formatIndex(heroIndex + 1) }}</span>
+              <span aria-hidden="true">{{ formatIndex(frames.length) }}</span>
+              <select
+                v-model="heroIndex"
+                aria-label="选择图版"
+                :disabled="frames.length < 2"
+                @change="restartTimer"
               >
-                <span aria-hidden="true" />
-              </button>
-            </div>
-            <span class="hero__count" aria-hidden="true">{{ formatIndex(frames.length) }}</span>
+                <option v-for="(frame, index) in frames" :key="frame.src" :value="index">
+                  第 {{ index + 1 }} 张{{ frame.no ? ' / No.' + formatIndex(frame.no, 3) : '' }}
+                </option>
+              </select>
+            </label>
             <button
               v-if="frames.length > 1"
               type="button"
@@ -383,11 +381,8 @@ onUnmounted(() => {
       <div class="shell home-latest">
         <div>
           <header class="arc-head">
-            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 12a6 6 0 0 0-8-9l-8 9v8h8zM2 22 15 9M9 15h8" />
-            </svg>
-            <h2 class="arc-head__cn">最新记录</h2>
             <span class="arc-head__en">Latest Posts</span>
+            <h2 class="arc-head__cn">最新记录</h2>
             <RouterLink to="/archive" class="arc-head__more">
               全部归档
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -416,8 +411,8 @@ onUnmounted(() => {
               :to="`/post/${post.slug}`"
               class="post-preview"
             >
-              <div class="post-preview__image">
-                <img :src="post.cover || withBase('/gallery/thumb/042.webp')" alt="" :loading="index ? 'lazy' : 'eager'">
+              <div v-if="index === 0" class="post-preview__image">
+                <img :src="post.cover || withBase('/gallery/thumb/042.webp')" alt="">
               </div>
               <div class="post-preview__body">
                 <div class="post-preview__meta">
@@ -426,7 +421,7 @@ onUnmounted(() => {
                   <span>{{ post.readingTime }} 分钟阅读</span>
                 </div>
                 <h3>{{ post.title }}</h3>
-                <p>{{ post.summary }}</p>
+                <p v-if="index === 0">{{ post.summary }}</p>
               </div>
             </RouterLink>
           </div>
@@ -440,8 +435,8 @@ onUnmounted(() => {
         </div>
 
         <aside class="home-rail" aria-label="站点资料">
-          <div class="arc-plate profile">
-            <img class="profile__sky" :src="withBase('/gallery/thumb/046.webp')" alt="">
+          <div class="profile">
+            <p class="arc-head__en">Profile</p>
             <div class="profile__top">
               <div class="profile__avatar">
                 <img v-if="avatar" :src="avatar" alt="chibarie 的头像">
@@ -449,7 +444,6 @@ onUnmounted(() => {
               </div>
               <div>
                 <RouterLink class="profile__name" to="/about">ChibaRie</RouterLink>
-                <p class="profile__desc">{{ description }}</p>
                 <SocialLinks class="profile__socials" />
               </div>
             </div>
@@ -461,12 +455,12 @@ onUnmounted(() => {
             </div>
           </div>
 
-          <div class="arc-plate arc-plate--tab">
-            <p class="arc-plate__label"><b>Sections</b><span>分类</span></p>
+          <div>
+            <p class="arc-plate__label"><b>Categories</b><span>分类</span></p>
             <CategoryDial v-if="categories.length" :categories="categories" />
           </div>
 
-          <div class="arc-plate">
+          <div>
             <p class="arc-plate__label"><b>Tags</b><span>标签</span></p>
             <div class="tag-index">
               <RouterLink

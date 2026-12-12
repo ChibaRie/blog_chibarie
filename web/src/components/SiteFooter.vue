@@ -19,10 +19,10 @@ const stats = computed(() => siteInfo.value?.stats)
 
 const links = [
   { cn: '首页', en: 'HOME', to: '/' },
-  { cn: '说说', en: 'LOG', to: '/notes' },
-  { cn: '图库', en: 'STILLS', to: '/gallery' },
+  { cn: '说说', en: 'NOTES', to: '/notes' },
+  { cn: '图库', en: 'GALLERY', to: '/gallery' },
   { cn: '归档', en: 'ARCHIVE', to: '/archive' },
-  { cn: '分类', en: 'SECTIONS', to: '/categories' },
+  { cn: '分类', en: 'CATEGORIES', to: '/categories' },
   { cn: '标签', en: 'TAGS', to: '/tags' },
   { cn: '友链', en: 'LINKS', to: '/links' },
   { cn: '搜索', en: 'SEARCH', to: '/search' },

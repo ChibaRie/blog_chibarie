@@ -1,5 +1,5 @@
 /* ==========================================================================
-   基础层：字体、页面底、焦点、滚动条、颗粒
+   基础层：字体、页面底、焦点、滚动条
    ========================================================================== */
 
 @font-face {
@@ -37,19 +37,6 @@
     overflow-x: clip;
     transition: background-color var(--t-slow) var(--ease-ease), color var(--t-slow) var(--ease-ease);
   }
-
-  /* 静态颗粒：只给质感，不参与布局与交互 */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  html[data-theme='paper'] body::after { opacity: 0.028; }
 
   h1,
   h2,

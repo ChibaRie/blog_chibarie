@@ -50,7 +50,7 @@ onMounted(async () => {
 <template>
   <div class="shell">
     <header class="page-head">
-      <span class="page-head__en">// Sections</span>
+      <span class="page-head__en">// Categories</span>
       <h1 class="page-head__title">分类</h1>
       <p class="page-head__sub">按内容方向分组。点一行筛选下面的记录，再点一次取消。</p>
       <div v-if="categories.length" class="page-head__fields">

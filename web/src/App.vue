@@ -18,6 +18,7 @@ const pageBackground = computed(
 
 <template>
   <div
+    v-if="route.name !== 'home'"
     class="site-canvas"
     :style="{ backgroundImage: `url(${pageBackground})` }"
     aria-hidden="true"

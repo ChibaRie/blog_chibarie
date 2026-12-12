@@ -39,7 +39,7 @@ onMounted(() => {
 <template>
   <div class="shell">
     <header class="page-head">
-      <span class="page-head__en">// Log · Short notes</span>
+      <span class="page-head__en">// Notes</span>
       <h1 class="page-head__title">说说</h1>
       <p class="page-head__sub">
         比文章更轻的记录。没有标题，不分类，想到一句就写一句。

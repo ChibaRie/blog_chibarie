@@ -13,12 +13,12 @@ const { siteInfo } = useSite()
 const logoSrc = withBase('/brand/chibarie-64.png')
 
 const navs = [
-  { name: 'home', cn: '首页', icon: 'M3 10 12 3l9 7v10H15v-6H9v6H3z', en: 'HOME', to: '/' },
-  { name: 'notes', cn: '说说', icon: 'M21 11a9 9 0 0 1-12 9L3 21l1-6A9 9 0 1 1 21 11ZM8 10h8m-8 4h5', en: 'LOG', to: '/notes' },
-  { name: 'gallery', cn: '图库', icon: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm-2 14 5-5 4 4 4-5 5 6M8 8h.1', en: 'STILLS', to: '/gallery' },
-  { name: 'archive', cn: '归档', icon: 'M3 4h18v5H3zM5 9v11h14V9m-9 4h4', en: 'ARCHIVE', to: '/archive' },
-  { name: 'categories', cn: '分类', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', en: 'SECTIONS', to: '/categories' },
-  { name: 'about', cn: '关于', icon: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0', en: 'ABOUT', to: '/about' },
+  { name: 'home', cn: '首页', en: 'HOME', to: '/' },
+  { name: 'notes', cn: '说说', en: 'NOTES', to: '/notes' },
+  { name: 'gallery', cn: '图库', en: 'GALLERY', to: '/gallery' },
+  { name: 'archive', cn: '归档', en: 'ARCHIVE', to: '/archive' },
+  { name: 'categories', cn: '分类', en: 'CATEGORIES', to: '/categories' },
+  { name: 'about', cn: '关于', en: 'ABOUT', to: '/about' },
 ]
 
 const menuNavs = [
@@ -109,9 +109,7 @@ onUnmounted(() => {
           class="cmd-nav__link"
           :aria-current="route.name === item.name ? 'page' : undefined"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path :d="item.icon" />
-          </svg>
+          <span class="cmd-nav__en" aria-hidden="true">{{ item.en }}</span>
           <span class="cmd-nav__cn">{{ item.cn }}</span>
         </RouterLink>
       </nav>
