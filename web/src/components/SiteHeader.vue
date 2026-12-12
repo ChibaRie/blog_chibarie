@@ -13,12 +13,12 @@ const { siteInfo } = useSite()
 const logoSrc = withBase('/brand/chibarie-64.png')
 
 const navs = [
-  { name: 'home', cn: '首页', en: 'HOME', to: '/' },
-  { name: 'notes', cn: '说说', en: 'LOG', to: '/notes' },
-  { name: 'gallery', cn: '图库', en: 'STILLS', to: '/gallery' },
-  { name: 'archive', cn: '归档', en: 'ARCHIVE', to: '/archive' },
-  { name: 'categories', cn: '分类', en: 'SECTIONS', to: '/categories' },
-  { name: 'about', cn: '关于', en: 'ABOUT', to: '/about' },
+  { name: 'home', cn: '首页', icon: 'M3 10 12 3l9 7v10H15v-6H9v6H3z', en: 'HOME', to: '/' },
+  { name: 'notes', cn: '说说', icon: 'M21 11a9 9 0 0 1-12 9L3 21l1-6A9 9 0 1 1 21 11ZM8 10h8m-8 4h5', en: 'LOG', to: '/notes' },
+  { name: 'gallery', cn: '图库', icon: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Zm-2 14 5-5 4 4 4-5 5 6M8 8h.1', en: 'STILLS', to: '/gallery' },
+  { name: 'archive', cn: '归档', icon: 'M3 4h18v5H3zM5 9v11h14V9m-9 4h4', en: 'ARCHIVE', to: '/archive' },
+  { name: 'categories', cn: '分类', icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', en: 'SECTIONS', to: '/categories' },
+  { name: 'about', cn: '关于', icon: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0', en: 'ABOUT', to: '/about' },
 ]
 
 const menuNavs = [
@@ -98,21 +98,20 @@ onUnmounted(() => {
         <span class="cmd-brand__mark" aria-hidden="true">
           <img :src="logoSrc" alt="" width="64" height="64" decoding="async">
         </span>
-        <span class="cmd-brand__text">
-          <span class="cmd-brand__name">chibarie</span>
-          <span class="cmd-brand__sub">Archive</span>
-        </span>
+        <span class="cmd-brand__name">ChibaRie</span>
       </RouterLink>
 
       <nav class="cmd-nav" aria-label="主导航">
         <RouterLink
-          v-for="(item, index) in navs"
+          v-for="item in navs"
           :key="item.name"
           :to="item.to"
           class="cmd-nav__link"
           :aria-current="route.name === item.name ? 'page' : undefined"
         >
-          <span class="cmd-nav__en" aria-hidden="true"><b>{{ String(index + 1).padStart(2, '0') }}</b>{{ item.en }}</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path :d="item.icon" />
+          </svg>
           <span class="cmd-nav__cn">{{ item.cn }}</span>
         </RouterLink>
       </nav>
@@ -134,8 +133,11 @@ onUnmounted(() => {
           @click="toggle"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.4" />
-            <path d="M12 3.6a8.4 8.4 0 0 1 0 16.8z" fill="currentColor" stroke="none" />
+            <path v-if="isPaper" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" />
+            <g v-else stroke-linecap="round">
+              <circle cx="12" cy="12" r="4.3" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19" />
+            </g>
           </svg>
         </button>
 
@@ -150,8 +152,8 @@ onUnmounted(() => {
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 7h7m5 0h4M4 17h3m5 0h8" />
-            <rect x="12.4" y="4.6" width="4.2" height="4.8" />
-            <rect x="7.4" y="14.6" width="4.2" height="4.8" />
+            <rect x="12.4" y="4.6" width="4.2" height="4.8" rx="2" />
+            <rect rx="2" x="7.4" y="14.6" width="4.2" height="4.8" />
           </svg>
         </button>
 
@@ -184,10 +186,7 @@ onUnmounted(() => {
         <span class="cmd-brand__mark">
           <img :src="logoSrc" alt="" width="64" height="64" decoding="async">
         </span>
-        <span class="cmd-brand__text">
-          <span class="cmd-brand__name">chibarie</span>
-          <span class="cmd-brand__sub">Archive</span>
-        </span>
+        <span class="cmd-brand__name">ChibaRie</span>
       </span>
       <button type="button" class="cmd-tool" aria-label="关闭菜单" autofocus @click="closeMenu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">

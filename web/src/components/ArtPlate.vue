@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import type { GalleryItem } from '@/api'
 import { formatIndex } from '@/utils/format'
+import { motionAllowed } from '@/composables/useMotion'
 import { plateAlt } from '@/utils/gallery'
 
 const props = withDefaults(
@@ -17,10 +18,23 @@ const props = withDefaults(
 )
 
 const label = computed(() => props.alt || plateAlt(props.item))
+
+function tilt(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || !motionAllowed()) return
+  const plate = event.currentTarget as HTMLElement
+  const box = plate.getBoundingClientRect()
+  const x = (event.clientX - box.left) / box.width - 0.5
+  const y = (event.clientY - box.top) / box.height - 0.5
+  plate.style.setProperty('--tilt', `perspective(850px) rotateX(${-y * 14}deg) rotateY(${x * 14}deg) scale(.97)`)
+}
 </script>
 
 <template>
-  <div class="arc-plateimg" :style="{ aspectRatio: ratio || undefined, '--avg': item.avg }">
+  <div
+    class="arc-plateimg"
+    :style="{ aspectRatio: ratio || undefined, '--avg': item.avg }"
+    @pointermove="tilt"
+  >
     <img
       :src="item.thumb"
       :alt="label"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   fetchCategories,
   fetchNotes,
@@ -15,16 +15,17 @@ import ArtPlate from '@/components/ArtPlate.vue'
 import CategoryDial from '@/components/CategoryDial.vue'
 import HeroField from '@/components/HeroField.vue'
 import NoteCard from '@/components/NoteCard.vue'
-import RecordRow from '@/components/RecordRow.vue'
+import SiteSignature from '@/components/SiteSignature.vue'
 import SettleNumber from '@/components/SettleNumber.vue'
 import SocialLinks from '@/components/SocialLinks.vue'
 import { useImageViewer } from '@/composables/useImageViewer'
 import { useMotion } from '@/composables/useMotion'
 import { useSite } from '@/composables/useSite'
 import { withBase } from '@/utils/asset'
-import { formatBytes, formatIndex } from '@/utils/format'
+import { formatBytes, formatDateDots, formatIndex } from '@/utils/format'
 import { plateAlt, toPreview } from '@/utils/gallery'
 
+const router = useRouter()
 const { siteInfo } = useSite()
 const { open: openViewer } = useImageViewer()
 const { motionEnabled } = useMotion()
@@ -40,14 +41,13 @@ const error = ref('')
 
 const HERO_INTERVAL = 7000
 const heroIndex = ref(0)
-const heroPaused = ref(false)
-const userPaused = ref(false)
+const userPaused = ref(true)
 const heroVisible = ref(true)
 const heroEl = ref<HTMLElement | null>(null)
+const stage = ref<HTMLElement | null>(null)
 const loadedFrames = ref<Set<number>>(new Set())
 let heroTimer: ReturnType<typeof setInterval> | undefined
 let heroObserver: IntersectionObserver | null = null
-let seeded = false
 
 interface HeroFrame {
   src: string
@@ -94,26 +94,14 @@ const heroReady = computed(() => frames.value.length > 0)
 const description = computed(() => siteInfo.value?.site.description || '')
 const avatar = computed(() => siteInfo.value?.site.avatar || '')
 
-const heroStats = computed(() => {
-  const stats = siteInfo.value?.stats
-  if (!stats) return []
-  return [
-    { cn: '文章', en: 'Posts', value: stats.postCount },
-    { cn: '字数', en: 'Words', value: stats.wordCount },
-    { cn: '标签', en: 'Tags', value: stats.tagCount },
-    { cn: '图版', en: 'Plates', value: stats.galleryCount },
-  ]
-})
-
 const profileCells = computed(() => {
   const stats = siteInfo.value?.stats
   if (!stats) return []
-  const plain = (value: number) => value.toLocaleString('zh-CN')
   return [
-    { label: '文章', value: plain(stats.postCount) },
-    { label: '字数', value: plain(stats.wordCount) },
-    { label: '图版', value: plain(stats.galleryCount) },
-    { label: '标签', value: plain(stats.tagCount) },
+    { label: '文章', value: stats.postCount },
+    { label: '字数', value: stats.wordCount },
+    { label: '图版', value: stats.galleryCount },
+    { label: '标签', value: stats.tagCount },
   ]
 })
 
@@ -148,7 +136,7 @@ function restartTimer() {
   heroTimer = undefined
   if (!motionEnabled.value) return
   if (frames.value.length < 2) return
-  if (heroPaused.value || userPaused.value || document.hidden || !heroVisible.value) return
+  if (userPaused.value || document.hidden || !heroVisible.value) return
   heroTimer = setInterval(nextHero, HERO_INTERVAL)
 }
 
@@ -176,10 +164,27 @@ function openFeature(index: number) {
   openViewer(plates.map(toPreview), index)
 }
 
-function handleHeroFocusOut(event: FocusEvent) {
-  const next = event.relatedTarget
-  const hero = event.currentTarget as HTMLElement
-  if (!(next instanceof Node) || !hero.contains(next)) heroPaused.value = false
+async function readRandom() {
+  if (!totalPosts.value) return
+  const page = Math.floor(Math.random() * totalPosts.value) + 1
+  const { list } = await fetchPosts({ page, pageSize: 1 })
+  if (list[0]) void router.push(`/post/${list[0].slug}`)
+}
+
+function panSky(event: PointerEvent) {
+  if (!stage.value || !heroEl.value || !motionEnabled.value || event.pointerType !== 'mouse') return
+  const rect = heroEl.value.getBoundingClientRect()
+  const x = (event.clientX - rect.left) / rect.width - 0.5
+  const y = (event.clientY - rect.top) / rect.height - 0.5
+  stage.value.style.transform = `translate3d(${x * 18}px, ${y * 14}px, 0)`
+}
+
+function resetSky() {
+  if (stage.value) stage.value.style.transform = ''
+}
+
+function startReading() {
+  document.getElementById('latest')?.scrollIntoView({ behavior: motionEnabled.value ? 'smooth' : 'instant' })
 }
 
 function handleVisibility() {
@@ -216,12 +221,9 @@ async function load() {
 
 watch(
   frames,
-  (list) => {
+  () => {
     loadedFrames.value = new Set()
-    if (!seeded && list.length > 1) {
-      heroIndex.value = Math.floor(Math.random() * list.length)
-      seeded = true
-    }
+    heroIndex.value = 0
     restartTimer()
   },
   { immediate: true },
@@ -234,7 +236,8 @@ watch(heroIndex, (_next, previous) => {
   loadedFrames.value = next
 })
 
-watch([heroPaused, userPaused, heroVisible, motionEnabled], restartTimer)
+watch(motionEnabled, resetSky)
+watch([userPaused, heroVisible, motionEnabled], restartTimer)
 
 onMounted(() => {
   void load()
@@ -262,16 +265,16 @@ onUnmounted(() => {
     <section
       ref="heroEl"
       class="hero"
-      @mouseenter="heroPaused = true"
-      @mouseleave="heroPaused = false"
-      @focusin="heroPaused = true"
-      @focusout="handleHeroFocusOut"
+      @pointermove="panSky"
+      @pointerleave="resetSky"
+      :class="{ 'hero--right': [25, 52, 59, 60].includes(currentFrame?.no ?? 0) }"
     >
-      <div class="hero__stage" aria-hidden="true">
+      <div ref="stage" class="hero__stage" aria-hidden="true">
         <div
           v-for="(frame, index) in frames"
           :key="frame.src"
           class="hero__art"
+          :data-frame="frame.no"
           :data-on="index === heroIndex ? 'true' : 'false'"
           :style="artSources[index] ? { backgroundImage: `url(${artSources[index]})` } : undefined"
         />
@@ -283,45 +286,73 @@ onUnmounted(() => {
       </p>
 
       <div class="hero__inner shell">
-        <div class="hero__meta">
-          <div class="hero__meta-left">
-            <span class="hero__label"><b>//</b> Field Archive <span aria-hidden="true">/</span> Personal Records</span>
-          </div>
-          <div class="hero__meta-right">
-            <span v-if="currentFrame?.no" class="hero__plate">
-              Plate No.{{ formatIndex(currentFrame.no, 3) }}
-              <span aria-hidden="true">/</span>
-              {{ currentFrame.width }} × {{ currentFrame.height }}
-            </span>
-            <span v-else class="arc-stamp">Archive</span>
-          </div>
-        </div>
-
         <div class="hero__titleblock">
-          <h1 class="hero__title">
-            <span class="hero__word">chibarie</span>
-            <span class="hero__word hero__word--hollow">Archive</span>
-          </h1>
-          <div v-if="description" class="hero__quote">
-            <span class="hero__quote-label">// Signature</span>
-            <p>{{ description }}</p>
+          <p class="hero__kana" lang="ja"><span aria-hidden="true">✦</span> ちばりえのブログ</p>
+          <SiteSignature />
+          <p class="hero__quote" lang="ja">
+            <span v-for="(phrase, i) in description.split(' ')" :key="i">{{ phrase }}</span>
+          </p>
+          <div class="hero__actions">
+            <button type="button" class="hero__action hero__action--read" @click="startReading">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" /></svg>
+              开始阅读
+            </button>
+            <button type="button" class="hero__action" :disabled="!totalPosts" @click="readRandom">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(15 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="2.8"/></g></svg>
+              随机一篇
+            </button>
           </div>
         </div>
 
         <div class="hero__foot">
-          <div v-if="heroStats.length" class="hero__stats">
-            <div v-for="stat in heroStats" :key="stat.en" class="hero__stat">
-              <SettleNumber class="hero__stat-num" :value="stat.value" />
-              <span class="hero__stat-label">{{ stat.cn }} <b>{{ stat.en }}</b></span>
-            </div>
-          </div>
-
+          <SocialLinks class="hero__socials" />
+          <button class="hero__scroll" type="button" aria-label="滚动到最新记录" @click="startReading">
+            SCROLL
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+          </button>
           <div class="hero__ctrl">
+            <button
+              v-if="frames.length > 1"
+              type="button"
+              class="hero__btn"
+              aria-label="上一张图版"
+              @click="step(-1)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 5-7 7 7 7" />
+              </svg>
+            </button>
+            <span class="hero__counter" aria-hidden="true">{{ formatIndex(heroIndex + 1) }}</span>
+            <div v-if="frames.length > 1" class="hero__ticks">
+              <button
+                v-for="(frame, index) in frames"
+                :key="`tick-${frame.src}`"
+                type="button"
+                class="hero__tick"
+                :aria-current="index === heroIndex ? 'true' : 'false'"
+                :aria-label="`第 ${index + 1} 张图版`"
+                @click="goTo(index)"
+              >
+                <span aria-hidden="true" />
+              </button>
+            </div>
+            <span class="hero__count" aria-hidden="true">{{ formatIndex(frames.length) }}</span>
+            <button
+              v-if="frames.length > 1"
+              type="button"
+              class="hero__btn"
+              aria-label="下一张图版"
+              @click="step(1)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+              </svg>
+            </button>
             <button
               type="button"
               class="hero__btn"
-              :aria-label="userPaused ? '继续自动切换图版' : '暂停自动切换图版'"
-              :title="motionEnabled ? (userPaused ? '继续自动切换图版' : '暂停自动切换图版') : '界面动效已关闭'"
+              :aria-label="userPaused ? '开启自动切换图版' : '暂停自动切换图版'"
+              :title="motionEnabled ? (userPaused ? '开启自动切换图版' : '暂停自动切换图版') : '界面动效已关闭'"
               :disabled="frames.length < 2 || !motionEnabled"
               @click="toggleUserPause"
             >
@@ -343,149 +374,123 @@ onUnmounted(() => {
                 <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
               </svg>
             </button>
-            <button
-              v-if="frames.length > 1"
-              type="button"
-              class="hero__btn"
-              aria-label="上一张图版"
-              @click="step(-1)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m15 5-7 7 7 7" />
-              </svg>
-            </button>
-            <span class="hero__counter" aria-hidden="true">
-              {{ formatIndex(heroIndex + 1) }} / {{ formatIndex(Math.max(frames.length, 1)) }}
-            </span>
-            <button
-              v-if="frames.length > 1"
-              type="button"
-              class="hero__btn"
-              aria-label="下一张图版"
-              @click="step(1)"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m9 5 7 7-7 7" />
-              </svg>
-            </button>
-            <div v-if="frames.length > 1" class="hero__ticks">
-              <button
-                v-for="(frame, index) in frames"
-                :key="`tick-${frame.src}`"
-                type="button"
-                class="hero__tick"
-                :aria-current="index === heroIndex ? 'true' : 'false'"
-                :aria-label="`第 ${index + 1} 张图版`"
-                @click="goTo(index)"
-              >
-                <span aria-hidden="true" />
-              </button>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="shell">
-        <header class="arc-head">
-          <span class="arc-head__en">// Latest records</span>
-          <h2 class="arc-head__cn">最新记录</h2>
-          <span v-if="totalPosts" class="arc-head__count">共 {{ totalPosts }} 篇</span>
-          <RouterLink to="/archive" class="arc-head__more">
-            全部归档
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
+    <section id="latest" class="section">
+      <div class="shell home-latest">
+        <div>
+          <header class="arc-head">
+            <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 12a6 6 0 0 0-8-9l-8 9v8h8zM2 22 15 9M9 15h8" />
             </svg>
-          </RouterLink>
-        </header>
+            <h2 class="arc-head__cn">最新记录</h2>
+            <span class="arc-head__en">Latest Posts</span>
+            <RouterLink to="/archive" class="arc-head__more">
+              全部归档
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </RouterLink>
+          </header>
+          <div v-if="loading" aria-hidden="true">
+            <div v-for="i in 5" :key="i" class="skeleton skeleton--row" />
+          </div>
 
-        <div class="home-latest mt-8">
-          <div>
-            <div v-if="loading" aria-hidden="true">
-              <div v-for="i in 5" :key="i" class="skeleton skeleton--row" />
+          <div v-else-if="error" class="arc-empty">
+            <span class="arc-empty__en">// Offline</span>
+            <p>{{ error }}。请刷新页面重试。</p>
+          </div>
+
+          <div v-else-if="posts.length === 0" class="arc-empty">
+            <span class="arc-empty__en">// Empty</span>
+            <p>这里还没有文章。第一篇写好后会出现在这条记录里。</p>
+          </div>
+
+          <div v-else class="home-list">
+            <RouterLink
+              v-for="(post, index) in posts"
+              :key="post.id"
+              :to="`/post/${post.slug}`"
+              class="post-preview"
+            >
+              <div class="post-preview__image">
+                <img :src="post.cover || withBase('/gallery/thumb/042.webp')" alt="" :loading="index ? 'lazy' : 'eager'">
+              </div>
+              <div class="post-preview__body">
+                <div class="post-preview__meta">
+                  <span v-if="post.category">{{ post.category.name }}</span>
+                  <time :datetime="post.publishedAt || post.createdAt">{{ formatDateDots(post.publishedAt || post.createdAt) }}</time>
+                  <span>{{ post.readingTime }} 分钟阅读</span>
+                </div>
+                <h3>{{ post.title }}</h3>
+                <p>{{ post.summary }}</p>
+              </div>
+            </RouterLink>
+          </div>
+
+          <div v-if="!loading && posts.length" class="home-list__more">
+            <RouterLink to="/archive" class="arc-btn">
+              全部归档
+              <span aria-hidden="true">→</span>
+            </RouterLink>
+          </div>
+        </div>
+
+        <aside class="home-rail" aria-label="站点资料">
+          <div class="arc-plate profile">
+            <img class="profile__sky" :src="withBase('/gallery/thumb/046.webp')" alt="">
+            <div class="profile__top">
+              <div class="profile__avatar">
+                <img v-if="avatar" :src="avatar" alt="chibarie 的头像">
+                <img v-else :src="withBase('/images/bg-hero.jpg')" alt="">
+              </div>
+              <div>
+                <RouterLink class="profile__name" to="/about">ChibaRie</RouterLink>
+                <p class="profile__desc">{{ description }}</p>
+                <SocialLinks class="profile__socials" />
+              </div>
             </div>
-
-            <div v-else-if="error" class="arc-empty">
-              <span class="arc-empty__en">// Offline</span>
-              <p>{{ error }}。请刷新页面重试。</p>
-            </div>
-
-            <div v-else-if="posts.length === 0" class="arc-empty">
-              <span class="arc-empty__en">// Empty</span>
-              <p>这里还没有文章。第一篇写好后会出现在这条记录里。</p>
-            </div>
-
-            <div v-else class="home-list">
-              <RecordRow
-                v-for="(post, index) in posts"
-                :key="post.id"
-                :post="post"
-                :index="index + 1"
-              />
-            </div>
-
-            <div v-if="!loading && posts.length" class="home-list__more">
-              <RouterLink to="/archive" class="arc-btn">
-                全部归档
-                <span aria-hidden="true">→</span>
-              </RouterLink>
+            <div v-if="profileCells.length" class="profile__stats">
+              <div v-for="cell in profileCells" :key="cell.label" class="profile__stat">
+                <b><SettleNumber :value="cell.value" /></b>
+                <span>{{ cell.label }}</span>
+              </div>
             </div>
           </div>
 
-          <aside class="home-rail" aria-label="站点资料">
-            <div class="arc-plate arc-plate--accent profile">
-              <p class="arc-plate__label"><b>Profile</b><span>档案</span></p>
-              <div class="profile__top">
-                <div class="profile__avatar">
-                  <img v-if="avatar" :src="avatar" alt="chibarie 的头像">
-                  <img v-else :src="withBase('/images/bg-hero.jpg')" alt="">
-                </div>
-                <div>
-                  <p class="profile__name">chibarie</p>
-                  <p class="profile__desc">{{ description }}</p>
-                  <SocialLinks class="profile__socials" />
-                </div>
-              </div>
-              <div v-if="profileCells.length" class="profile__stats">
-                <div v-for="cell in profileCells" :key="cell.label" class="profile__stat">
-                  <b>{{ cell.value }}</b>
-                  <span>{{ cell.label }}</span>
-                </div>
-              </div>
-            </div>
+          <div class="arc-plate arc-plate--tab">
+            <p class="arc-plate__label"><b>Sections</b><span>分类</span></p>
+            <CategoryDial v-if="categories.length" :categories="categories" />
+          </div>
 
-            <div class="arc-plate arc-plate--tab">
-              <p class="arc-plate__label"><b>Sections</b><span>分类</span></p>
-              <CategoryDial v-if="categories.length" :categories="categories" />
+          <div class="arc-plate">
+            <p class="arc-plate__label"><b>Tags</b><span>标签</span></p>
+            <div class="tag-index">
+              <RouterLink
+                v-for="tag in topTags"
+                :key="tag.id"
+                :to="`/tags?slug=${tag.slug}`"
+                class="arc-tag"
+              >
+                {{ tag.name }}
+                <span class="arc-tag__count">{{ tag.postCount }}</span>
+              </RouterLink>
+              <RouterLink v-if="totalTags > topTags.length" to="/tags" class="tag-index__more">
+                全部 {{ totalTags }} 个标签 →
+              </RouterLink>
             </div>
-
-            <div class="arc-plate">
-              <p class="arc-plate__label"><b>Tags</b><span>标签</span></p>
-              <div class="tag-index">
-                <RouterLink
-                  v-for="tag in topTags"
-                  :key="tag.id"
-                  :to="`/tags?slug=${tag.slug}`"
-                  class="arc-tag"
-                >
-                  {{ tag.name }}
-                  <span class="arc-tag__count">{{ tag.postCount }}</span>
-                </RouterLink>
-                <RouterLink v-if="totalTags > topTags.length" to="/tags" class="tag-index__more">
-                  全部 {{ totalTags }} 个标签 →
-                </RouterLink>
-              </div>
-            </div>
-          </aside>
-        </div>
+          </div>
+        </aside>
       </div>
     </section>
 
     <section v-if="featurePlates.length" class="section pt-0">
       <div class="shell">
         <header class="arc-head">
-          <span class="arc-head__en">// Stills</span>
+          <span class="arc-head__en">Gallery</span>
           <h2 class="arc-head__cn">图库</h2>
           <span class="arc-head__count">
             {{ siteInfo?.stats.galleryCount }} 张 / {{ formatBytes(galleryBytes) }}
@@ -521,7 +526,7 @@ onUnmounted(() => {
     <section class="section pt-0">
       <div class="shell">
         <header class="arc-head">
-          <span class="arc-head__en">// Log</span>
+          <span class="arc-head__en">Notes</span>
           <h2 class="arc-head__cn">说说</h2>
           <span v-if="totalNotes" class="arc-head__count">共 {{ totalNotes }} 条</span>
           <RouterLink to="/notes" class="arc-head__more">

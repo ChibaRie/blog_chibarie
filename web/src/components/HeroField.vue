@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 首屏三维光尘：three.js 点云，两层深度、指针视差、缓慢漂移。
+ * 首屏花瓣与光尘共用相机，花瓣的距离决定视觉尺寸和视差。
  * 只做氛围，不承载信息；WebGL 不可用时退回 HeroDust 的 2D 光尘。
  * 离屏、页面隐藏、关闭动效时停止渲染；减少动效时只画一帧。
  */
@@ -55,7 +55,7 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: false,
+      antialias: true,
       powerPreference: 'low-power',
     })
   } catch {
@@ -71,14 +71,14 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
   scene.add(group)
 
   const width = Math.max(1, canvas.clientWidth || window.innerWidth)
-  const density = width < 720 ? 340 : width < 1200 ? 620 : 900
+  const density = width < 720 ? 220 : width < 1200 ? 380 : 560
   const positions = new Float32Array(density * 3)
   const colors = new Float32Array(density * 3)
   const sizes = new Float32Array(density)
   const phases = new Float32Array(density)
 
   const white = { r: 0.93, g: 0.91, b: 0.86 }
-  const accent = { r: 1, g: 0.435, b: 0.647 }
+  const accent = { r: 1, g: 0.73, b: 0.9 }
 
   for (let index = 0; index < density; index += 1) {
     const offset = index * 3
@@ -140,7 +140,7 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
 
       void main() {
         vec2 uv = gl_PointCoord - 0.5;
-        float alpha = smoothstep(0.5, 0.02, length(uv)) * vGlow;
+        float alpha = (1.0 - smoothstep(0.02, 0.5, length(uv))) * vGlow;
         if (alpha < 0.012) discard;
         gl_FragColor = vec4(vColor, alpha);
       }
@@ -149,6 +149,51 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
 
   const points = new THREE.Points(geometry, material)
   group.add(points)
+
+  // 沿中脊折起两侧，末端留出花瓣缺口。所有花瓣共用网格和材质。
+  const petalShape = new THREE.BufferGeometry()
+  const vertices: number[] = []
+  const rim = [
+    [0, -1, 0.22], [0.42, -0.36, 0.12], [0.55, 0.25, 0.2],
+    [0.4, 0.8, 0.32], [0.16, 0.96, 0.35], [0, 0.73, 0.23],
+  ]
+  for (const side of [-1, 1]) {
+    for (let i = 1; i < rim.length; i++) {
+      vertices.push(0, 0, 0)
+      for (const [x, y, z] of [rim[i - 1], rim[i]]) vertices.push(x * side, y, z)
+    }
+  }
+  petalShape.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vertices), 3))
+  const silk = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vLocal;
+      varying float vLight;
+      void main() {
+        vLocal = position;
+        vec4 mv = modelViewMatrix * vec4(position, 1.);
+        vLight = abs(normalize(modelViewMatrix[2].xyz).z);
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec3 vLocal;
+      varying float vLight;
+      void main() {
+        vec3 base = mix(vec3(1., .58, .79), vec3(1., .97, 1.), .52 + vLocal.y * .47);
+        gl_FragColor = vec4(base + vLocal.x * .12, .38 + .49 * vLight);
+      }
+    `,
+  })
+  const petals = Array.from({ length: width < 720 ? 14 : 32 }, (_, index) => {
+    const mesh = new THREE.Mesh(petalShape, silk)
+    mesh.scale.setScalar(0.09 + Math.random() * 0.14)
+    mesh.position.z = Math.random() * 16 - 8
+    scene.add(mesh)
+    return { mesh, phase: index * 2.4, x: Math.random(), y: Math.random(), speed: 0.02 + Math.random() * 0.03 }
+  })
 
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.6)
   renderer.setPixelRatio(pixelRatio)
@@ -181,8 +226,18 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
     camera.position.x = viewX * 1.3
     camera.position.y = -viewY * 0.9
     camera.lookAt(0, 0, 0)
-    group.rotation.y = -viewX * 0.12 + time * 0.009
+    group.rotation.y = -viewX * 0.12
     group.rotation.x = viewY * 0.06
+    // 按相机在各深度的可见范围循环，让花瓣在画面外换行。
+    const frustum = 2 * Math.tan(camera.fov * Math.PI / 360)
+    for (const { mesh, phase, x, y, speed } of petals) {
+      const height = frustum * (camera.position.z - mesh.position.z)
+      const wind = time * speed
+      const sway = Math.sin(time * 0.86 + phase)
+      mesh.position.x = (0.5 - (x + wind * 0.6) % 1) * (height * camera.aspect + 4) + sway * 0.48
+      mesh.position.y = (0.5 - (y + wind) % 1) * (height + 3) + Math.cos(time + phase) * 0.14
+      mesh.rotation.set(phase + wind * 20, sway * 1.25, phase + wind * 11)
+    }
     renderer.render(scene, camera)
   }
 
@@ -215,7 +270,7 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
   }
 
   function handlePointer(event: PointerEvent) {
-    if (event.pointerType === 'touch') return
+    if (event.pointerType === 'touch' || reduced || !running) return
     pointerX = (event.clientX / window.innerWidth - 0.5) * 2
     pointerY = (event.clientY / window.innerHeight - 0.5) * 2
   }
@@ -271,6 +326,8 @@ function createField(THREE: typeof import('three'), canvas: HTMLCanvasElement) {
     window.removeEventListener('pointermove', handlePointer)
     document.removeEventListener('visibilitychange', handleVisibility)
     canvas.removeEventListener('webglcontextlost', handleContextLost)
+    petalShape.dispose()
+    silk.dispose()
     geometry.dispose()
     material.dispose()
     renderer.dispose()

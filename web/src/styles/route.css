@@ -17,14 +17,14 @@
   bottom: 0;
   left: calc(var(--i) * 19% - 5%);
   width: 30%;
-  background: linear-gradient(90deg, #09090b, #101014 62%, #0b0b0f);
+  background: linear-gradient(175deg, #262d58, #101633 75%);
   clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
   transform: translate3d(-140vw, 0, 0);
-  filter: drop-shadow(2px 0 0 rgb(var(--c-accent) / 0.5));
+  filter: drop-shadow(2px 0 6px rgb(var(--c-accent) / 0.2));
   will-change: transform;
 }
 .route-curtain__band:nth-child(even) {
-  background: linear-gradient(90deg, #0b0b0f, #141419 58%, #0d0d11);
+  background: linear-gradient(175deg, #303765, #131936 75%);
 }
 
 .route-curtain[data-phase='out'] .route-curtain__band {
@@ -69,18 +69,17 @@
 
 .route-curtain__hud {
   position: absolute;
-  left: clamp(24px, 8vw, 128px);
+  left: 50%;
   top: 50%;
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 8px;
-  translate: 0 -50%;
+  translate: -50% -50%;
   opacity: 0;
   transform: translateX(-14px);
 }
 .route-curtain__code {
-  padding-left: 10px;
-  border-left: 2px solid rgb(var(--c-accent));
+  text-shadow: 0 0 18px rgb(var(--c-accent));
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
@@ -93,12 +92,12 @@
 .route-curtain__en {
   font-family: var(--font-display);
   font-stretch: 125%;
-  font-size: clamp(38px, 8.4vw, 112px);
-  font-weight: 800;
+  font-size: clamp(38px, 6vw, 80px);
+  font-weight: 650;
   line-height: 0.86;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: #f2f0eb;
+  color: white;
   max-width: 78vw;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -156,7 +155,6 @@
 }
 
 @media (max-width: 640px) {
-  .route-curtain__hud { left: 22px; }
   .route-curtain__en { font-size: clamp(34px, 15vw, 76px); }
   .route-curtain__cn { letter-spacing: 0.4em; }
 }

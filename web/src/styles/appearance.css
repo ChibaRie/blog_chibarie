@@ -13,14 +13,15 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: #0d0d10;
-  color: #f0eee9;
+  background: rgb(var(--c-cmd));
+  border-radius: 18px;
+  color: rgb(var(--c-cmd-ink));
   border: 1px solid rgb(255 255 255 / 0.16);
   box-shadow: 0 18px 70px rgb(0 0 0 / 0.4);
   font-size: 13px;
 }
 .app-panel[hidden] { display: none; }
-.app-panel[data-open='true'] { animation: app-in 260ms var(--ease-mech) backwards; }
+.app-panel[data-open='true'] { animation: app-in 200ms var(--ease-snap) backwards; }
 @keyframes app-in {
   from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
   to { clip-path: inset(0 0 0 0); opacity: 1; }

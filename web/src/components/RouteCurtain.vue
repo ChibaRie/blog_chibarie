@@ -46,10 +46,6 @@ let resetFrame = 0
 
 function plateFor(to: RouteLocationNormalized): Plate {
   const base = PLATES[String(to.name ?? '')] ?? { code: '00', en: 'Index', cn: '档案' }
-  if (to.name === 'post') {
-    const slug = String(to.params.slug ?? '')
-    return { ...base, en: slug ? `Record / ${slug}` : base.en }
-  }
   return base
 }
 
@@ -120,7 +116,7 @@ onUnmounted(() => {
     />
     <span class="route-curtain__scan" />
     <div class="route-curtain__hud">
-      <span class="route-curtain__code">// {{ plate.code }}</span>
+      <span class="route-curtain__code">✦　{{ plate.code }}　✦</span>
       <span class="route-curtain__en">{{ plate.en }}</span>
       <span class="route-curtain__cn">{{ plate.cn }}</span>
       <span class="route-curtain__track"><i /></span>

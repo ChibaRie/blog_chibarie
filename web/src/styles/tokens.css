@@ -1,5 +1,5 @@
 /* ==========================================================================
-   设计令牌 · 夜航档案 / FIELD ARCHIVE
+   设计令牌 · 月夜花海
    --------------------------------------------------------------------------
    色值写成 "R G B" 三段，Tailwind 用 rgb(var(--c-x) / <alpha-value>) 引用。
    夜航（默认）是完整主题；纸白是另一套完整主题，不是简单反色。
@@ -11,29 +11,29 @@
   color-scheme: dark;
 
   /* 表面：页面 / 面板 / 嵌套面 */
-  --c-paper: 10 10 12;
-  --c-paper2: 15 15 18;
-  --c-plate: 20 20 24;
-  --c-plate2: 29 29 34;
+  --c-paper: 13 17 36;
+  --c-paper2: 17 22 44;
+  --c-plate: 25 31 56;
+  --c-plate2: 37 44 75;
 
   /* 文字：主 / 次 / 弱 / 仅装饰 */
-  --c-ink: 242 240 235;
-  --c-ink2: 203 201 195;
-  --c-ink3: 156 155 150;
-  --c-ink4: 128 127 122;
+  --c-ink: 245 247 255;
+  --c-ink2: 206 213 237;
+  --c-ink3: 162 174 208;
+  --c-ink4: 140 151 183;
 
   /* 线条：用 rgb(var(--c-line) / alpha) 调浓淡 */
   --c-line: 255 255 255;
 
   /* 单一强调色：填充用 accent；小字用 accent-text（纸白下压深保对比度） */
-  --c-accent: 255 111 165;
+  --c-accent: 255 161 203;
   --c-accent-ink: 12 12 14;
-  --c-accent-text: 255 111 165;
+  --c-accent-text: 255 161 203;
   --c-danger: 255 96 96;
 
   /* 命令面（页头/页脚）两套主题都保持深色 */
-  --c-cmd: 9 9 11;
-  --c-cmd-ink: 240 238 233;
+  --c-cmd: 14 18 39;
+  --c-cmd-ink: 250 251 255;
   --c-cmd-line: 255 255 255;
 
   /* 代码：代码块在两套主题里都用深色终端底 */
@@ -63,15 +63,15 @@
 
   --page-max: 1400px;
   --gutter: clamp(18px, 4vw, 56px);
-  --hdr: 64px;
-  --space-section: clamp(56px, 8vw, 112px);
+  --hdr: 74px;
+  --space-section: clamp(46px, 6vw, 80px);
 
-  /* 动效：短、硬、机械 */
+  /* 动效 */
   --t-fast: 120ms;
   --t-base: 200ms;
   --t-slow: 420ms;
   --t-enter: 620ms;
-  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-mech: cubic-bezier(0.7, 0, 0.2, 1);
   --ease-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 
@@ -85,20 +85,20 @@
 html[data-theme='paper'] {
   color-scheme: light;
 
-  --c-paper: 244 243 240;
-  --c-paper2: 237 236 232;
+  --c-paper: 245 246 255;
+  --c-paper2: 235 238 252;
   --c-plate: 255 255 255;
-  --c-plate2: 235 233 228;
+  --c-plate2: 232 236 250;
 
-  --c-ink: 20 20 22;
-  --c-ink2: 58 57 54;
-  --c-ink3: 100 98 93;
+  --c-ink: 28 35 66;
+  --c-ink2: 66 72 100;
+  --c-ink3: 88 98 132;
   --c-ink4: 110 108 102;
 
   --c-line: 20 20 22;
 
   /* 纸白下强调色填充仍用亮粉（上面写深色字）；小字用压深的粉保住对比度 */
-  --c-accent: 255 122 168;
+  --c-accent: 255 161 203;
   --c-accent-ink: 20 20 22;
   --c-accent-text: 190 34 96;
   --c-danger: 190 40 40;

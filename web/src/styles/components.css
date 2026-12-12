@@ -1,225 +1,95 @@
-/* ==========================================================================
-   部件：命令栏、导航、页脚、按钮、字段、记录行、看板、图版、空状态、动效
-   切角只给可点击的东西；正文、图片容器、展示栏一律直角。
-   ========================================================================== */
-
-/* ---------- 命令栏（两套主题都是深色） ---------- */
+/* ---------- 透明导航，滚动后铺上夜色 ---------- */
 .cmd-bar {
   position: sticky;
   top: 0;
   z-index: 120;
   height: var(--hdr);
-  background: transparent;
   color: rgb(var(--c-cmd-ink));
-  transition: background-color var(--t-base) var(--ease-ease), border-color var(--t-base) var(--ease-ease);
-  border-bottom: 1px solid transparent;
+  transition: background-color var(--t-base) ease;
 }
 .cmd-bar__scrim {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -32px;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(var(--c-cmd) / 0.82), rgb(var(--c-cmd) / 0.22) 70%, transparent);
+  background: linear-gradient(rgb(6 12 42 / 0.55), transparent);
   pointer-events: none;
 }
 .cmd-bar[data-solid='true'] {
-  background: rgb(var(--c-cmd));
-  border-bottom-color: rgb(var(--c-cmd-line) / 0.14);
+  background: rgb(var(--c-cmd) / 0.9);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px rgb(255 255 255 / 0.1);
 }
 .cmd-bar[data-solid='true'] .cmd-bar__scrim { opacity: 0; }
-
+.cmd-bar__inner, .cmd-brand, .cmd-nav, .cmd-nav__link, .cmd-tools {
+  display: flex;
+  align-items: center;
+}
 .cmd-bar__inner {
   height: 100%;
-  display: flex;
-  align-items: stretch;
   justify-content: space-between;
-  gap: 18px;
+  text-shadow: 0 1px 6px #101c51a6;
 }
-
-.cmd-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 11px;
-  padding-right: 18px;
-  min-height: 44px;
-  color: inherit;
-}
+.cmd-brand { gap: 10px; min-height: 44px; }
 .cmd-brand__mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  flex: none;
+  width: 38px;
+  height: 38px;
   overflow: hidden;
-  background: rgb(var(--c-cmd-ink) / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(var(--c-cmd-ink) / 0.24);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  border-radius: 50%;
+  border: 2px solid #fffd;
 }
-.cmd-brand__mark::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 9px;
-  height: 2px;
-  background: rgb(var(--c-accent));
-  pointer-events: none;
-}
-.cmd-brand__mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--t-base) var(--ease-ease);
-}
-.cmd-brand:hover .cmd-brand__mark img { transform: scale(1.04); }
-.cmd-brand__text { display: grid; gap: 1px; }
 .cmd-brand__name {
-  font-family: var(--font-display);
-  font-stretch: 118%;
+  font-size: 23px;
   font-weight: 700;
-  font-size: 15px;
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: lowercase;
+  letter-spacing: -0.035em;
 }
-.cmd-brand__sub {
-  font-family: var(--font-display);
-  font-size: 9.5px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgb(var(--c-cmd-ink) / 0.62);
-}
-
-/* ---------- 主导航：上英文、下中文，当前项整块强调色 ---------- */
-.cmd-nav {
-  display: flex;
-  align-items: stretch;
-  margin-left: auto;
-}
+.cmd-nav { gap: clamp(20px, 2.7vw, 44px); }
 .cmd-nav__link {
   position: relative;
-  display: grid;
-  align-content: center;
-  gap: 3px;
-  padding: 0 15px;
+  gap: 7px;
   min-height: 44px;
-  color: rgb(var(--c-cmd-ink) / 0.66);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
-  transition: color var(--t-fast) var(--ease-ease);
-}
-.cmd-nav__link::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: rgb(var(--c-cmd-ink) / 0.08);
-  transform: scaleY(0);
-  transform-origin: bottom;
-  transition: transform var(--t-base) var(--ease-mech);
-}
-.cmd-nav__link:hover::before,
-.cmd-nav__link:focus-visible::before { transform: scaleY(1); }
-.cmd-nav__en {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-display);
-  font-size: 9.5px;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgb(var(--c-cmd-ink) / 0.58);
-  transition: color var(--t-fast) var(--ease-ease);
+  letter-spacing: 0.05em;
 }
-.cmd-nav__en b {
-  font-size: 8.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  color: rgb(var(--c-cmd-ink) / 0.34);
-  transition: color var(--t-fast) var(--ease-ease);
-}
-.cmd-nav__cn {
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-}
-.cmd-nav__link + .cmd-nav__link { box-shadow: inset 1px 0 0 rgb(var(--c-cmd-line) / 0.1); }
+.cmd-nav__link svg { width: 17px; height: 17px; }
 .cmd-nav__link::after {
   content: '';
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 0;
+  inset: auto 15% 0;
   height: 3px;
+  border-radius: 6px;
   background: rgb(var(--c-accent));
-  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  box-shadow: 0 0 12px rgb(var(--c-accent) / 0.6);
   transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--t-base) var(--ease-mech);
+  transition: transform var(--t-base) var(--ease-snap);
 }
-.cmd-nav__link:hover,
-.cmd-nav__link:focus-visible { color: rgb(var(--c-cmd-ink)); }
-.cmd-nav__link:hover .cmd-nav__en,
-.cmd-nav__link:focus-visible .cmd-nav__en { color: rgb(var(--c-accent)); }
-.cmd-nav__link:hover .cmd-nav__en b,
-.cmd-nav__link:focus-visible .cmd-nav__en b { color: rgb(var(--c-accent) / 0.6); }
-.cmd-nav__link[aria-current='page'] {
-  color: rgb(var(--c-cmd-ink));
-  background: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .cmd-nav__link:hover::after { transform: scaleX(1); }
 }
-.cmd-nav__link[aria-current='page']::before {
-  transform: scaleY(1);
-  background: linear-gradient(180deg, transparent, rgb(var(--c-accent) / 0.14));
-}
-.cmd-nav__link[aria-current='page']::after { transform: scaleX(1); }
-.cmd-nav__link[aria-current='page'] .cmd-nav__en { color: rgb(var(--c-accent)); }
-.cmd-nav__link[aria-current='page'] .cmd-nav__en b { color: rgb(var(--c-accent) / 0.55); }
-.cmd-nav__link[aria-current='page']:hover::before { transform: scaleY(1); }
-
-/* ---------- 工具栏 ---------- */
-.cmd-tools {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 10px;
-}
+.cmd-nav__link[aria-current='page']::after,
+.cmd-nav__link:focus-visible::after { transform: scaleX(1); }
+.cmd-tools { gap: 2px; }
 .cmd-tool {
   display: inline-grid;
   place-items: center;
   width: 42px;
   height: 42px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: rgb(var(--c-cmd-ink) / 0.66);
-  cursor: pointer;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  transition: color var(--t-fast) var(--ease-ease), background-color var(--t-fast) var(--ease-ease);
+  border-radius: 50%;
+  transition: background-color var(--t-fast) ease;
 }
-.cmd-tool:hover,
-.cmd-tool:focus-visible {
-  color: rgb(var(--c-cmd-ink));
-  background: rgb(var(--c-cmd-ink) / 0.1);
-}
-.cmd-tool[aria-expanded='true'] {
-  background: rgb(var(--c-accent));
-  color: rgb(var(--c-accent-ink));
-}
-.cmd-tool svg { width: 18px; height: 18px; }
+.cmd-tool:hover, .cmd-tool:focus-visible { background: #ffffff26; }
+.cmd-tool[aria-expanded='true'] { background: rgb(var(--c-accent)); color: rgb(var(--c-accent-ink)); }
+.cmd-tool svg { width: 21px; height: 21px; filter: drop-shadow(0 1px 4px #101c5199); }
 .cmd-tool--menu { display: none; }
-@media (max-width: 1080px) {
+@media (max-width: 920px) {
   .cmd-nav { display: none; }
   .cmd-tool--menu { display: inline-grid; }
 }
-@media (max-width: 420px) {
-  .cmd-brand__sub { display: none; }
-  .cmd-tool { width: 44px; height: 44px; }
+@media (max-width: 520px) {
+  .cmd-brand { gap: 7px; }
+  .cmd-brand__name { font-size: 19px; }
+  .cmd-brand__mark { width: 32px; height: 32px; }
+  .cmd-tool { width: clamp(36px, 11vw, 44px); }
 }
 
 /* ---------- 移动端菜单（原生 dialog） ---------- */
@@ -460,7 +330,8 @@
   text-transform: uppercase;
   cursor: pointer;
   isolation: isolate;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)) , calc(100% - var(--cut)) 100%, 0 100%);
+  border-radius: 14px;
+  overflow: hidden;
   transition: color var(--t-fast) var(--ease-mech), translate var(--t-fast) var(--ease-mech);
 }
 .arc-btn::before {
@@ -501,7 +372,7 @@
   font-weight: 500;
   letter-spacing: 0.04em;
   cursor: pointer;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  border-radius: 24px;
   transition: color var(--t-fast) var(--ease-ease), background-color var(--t-fast) var(--ease-ease);
 }
 .arc-chip:hover { background: rgb(var(--c-ink) / 0.12); color: rgb(var(--c-ink)); }
@@ -674,6 +545,7 @@
 
 /* ---------- 看板 / 面板 ---------- */
 .arc-plate {
+  border-radius: 20px;
   position: relative;
   background: rgb(var(--c-plate));
   border: 1px solid rgb(var(--c-line) / 0.12);
@@ -682,13 +554,13 @@
 .arc-plate--tab::before {
   content: '';
   position: absolute;
-  left: -1px;
   top: -1px;
-  width: 76px;
-  height: 4px;
-  background: rgb(var(--c-ink));
+  left: 24px;
+  width: 38px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(var(--c-accent));
 }
-.arc-plate--accent::before { background: rgb(var(--c-accent)); }
 
 .arc-plate__label {
   display: flex;
@@ -761,7 +633,7 @@
   position: relative;
   overflow: hidden;
   background: var(--avg, rgb(var(--c-plate2)));
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%);
+  border-radius: 14px;
   isolation: isolate;
 }
 .arc-plateimg img {
@@ -783,9 +655,9 @@
 a:hover .arc-plateimg::after,
 button:hover .arc-plateimg::after,
 [data-hoverable]:hover .arc-plateimg::after { opacity: 1; }
-a:hover .arc-plateimg img,
-button:hover .arc-plateimg img,
-[data-hoverable]:hover .arc-plateimg img { transform: scale(1.025); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] :is(a, button, [data-hoverable]):hover .arc-plateimg img { transform: scale(1.04); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .arc-plateimg img { transition: none; }
