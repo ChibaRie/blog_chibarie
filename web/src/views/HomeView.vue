@@ -312,7 +312,7 @@ onUnmounted(() => {
 
       <div class="hero__inner shell">
         <div class="hero__titleblock">
-          <p class="hero__kana" lang="ja"><span aria-hidden="true">✦</span> ちばりえのブログ</p>
+          <p class="hero__kana" lang="en"><span aria-hidden="true">✦</span> chibarie's blog</p>
           <SiteSignature />
           <p class="hero__quote" lang="ja">
             <span v-for="(phrase, i) in description.split(' ')" :key="i">{{ phrase }}</span>

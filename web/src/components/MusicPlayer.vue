@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const tracks = [
   { id: '1892262016', title: '白菫の雪が降る中で (feat. nayuta) [2021 Remaster]', artist: 'Vivid Lila / nayuta' },
@@ -74,20 +74,10 @@ function onPause() {
   if (el?.paused && !el.ended && !el.error && state.value !== 'blocked') state.value = 'paused'
 }
 
-function retryAutoplay(event: MouseEvent) {
-  if (state.value !== 'blocked' || !event.isTrusted) return
-  if (event.target instanceof Element && event.target.closest('#music-panel')) return
-  void play()
-}
-
 onMounted(() => {
   if (!audio.value) return
   audio.value.volume = volume.value
-  void play()
-  document.addEventListener('click', retryAutoplay, { capture: true, once: true })
 })
-
-onUnmounted(() => document.removeEventListener('click', retryAutoplay, true))
 </script>
 
 <template>
