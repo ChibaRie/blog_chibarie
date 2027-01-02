@@ -1,6 +1,6 @@
 ---
 id: 26
-title: "把 DeepSeek 接进 QQ：AstrBot + NapCat 折腾记录"
+title: "养鱼潮？ 我折腾一下 AstrBot+NapCat"
 slug: "astrbot-napcat-qq"
 date: "2026-10-26T20:45:00+08:00"
 summary: "用 AstrBot 加 NapCat 把 DeepSeek 拉进 QQ 的完整流程：装什么、三个端口分别干什么、人格和分段回复怎么配、长期记忆和主动消息插件怎么跑通。"

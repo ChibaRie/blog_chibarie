@@ -1,6 +1,6 @@
 ---
 id: 15
-title: "Pi Coding Agent 入门"
+title: "pi是个啥，怎么这么轻量"
 slug: "pi-coding-agent-principle"
 date: "2026-08-21T11:24:08+08:00"
 updated: "2026-10-22T16:33:00+08:00"

@@ -1,6 +1,6 @@
 ---
 id: 24
-title: "Python、asyncio 与 FastAPI：把面试八股文串成一条线"
+title: "FastAPI的asyncio "
 slug: "python-asyncio-fastapi-notes"
 date: "2026-10-22T17:06:00+08:00"
 updated: "2026-10-22T17:06:00+08:00"

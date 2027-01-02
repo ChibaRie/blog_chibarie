@@ -24,10 +24,6 @@
     "slug": "数据库"
   },
   {
-    "name": "踩坑",
-    "slug": "踩坑"
-  },
-  {
     "name": "随笔",
     "slug": "随笔"
   },
@@ -58,22 +54,6 @@
   {
     "name": "control",
     "slug": "control"
-  },
-  {
-    "name": "Jimeng",
-    "slug": "jimeng"
-  },
-  {
-    "name": "Seedance",
-    "slug": "seedance"
-  },
-  {
-    "name": "Wan2",
-    "slug": "wan2"
-  },
-  {
-    "name": "HappyHorse",
-    "slug": "happyhorse"
   },
   {
     "name": "local-first",
@@ -148,10 +128,6 @@
     "slug": "ai-agent"
   },
   {
-    "name": "agentcraft",
-    "slug": "agentcraft"
-  },
-  {
     "name": "dev",
     "slug": "dev"
   },
@@ -170,10 +146,6 @@
   {
     "name": "fallback",
     "slug": "fallback"
-  },
-  {
-    "name": "ccswitch",
-    "slug": "ccswitch"
   },
   {
     "name": "知识系统",
@@ -216,16 +188,8 @@
     "slug": "技术写作"
   },
   {
-    "name": "Claude Code",
-    "slug": "claude-code"
-  },
-  {
     "name": "Skill",
     "slug": "skill"
-  },
-  {
-    "name": "Agent",
-    "slug": "agent"
   },
   {
     "name": "质量控制",
@@ -264,18 +228,6 @@
     "slug": "personal-artifact"
   },
   {
-    "name": "ai-product-manager",
-    "slug": "ai-product-manager"
-  },
-  {
-    "name": "prd",
-    "slug": "prd"
-  },
-  {
-    "name": "mvp",
-    "slug": "mvp"
-  },
-  {
     "name": "scope-control",
     "slug": "scope-control"
   },
@@ -310,10 +262,6 @@
   {
     "name": "extension",
     "slug": "extension"
-  },
-  {
-    "name": "skill-progressive-disclosure",
-    "slug": "skill-progressive-disclosure"
   },
   {
     "name": "terminal-agent",
@@ -442,14 +390,6 @@
   {
     "name": "self-reflection",
     "slug": "self-reflection"
-  },
-  {
-    "name": "interview",
-    "slug": "interview"
-  },
-  {
-    "name": "risk-awareness",
-    "slug": "risk-awareness"
   },
   {
     "name": "multi-turn-state",
